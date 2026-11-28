@@ -1,0 +1,741 @@
+{
+ "id": "lumen_retention_q4",
+ "title": "Lumen Home Goods retention and deletion review (synthetic)",
+ "as_of": "2026-11-20",
+ "book_refs": [
+  "36.2-36.13",
+  "38.7",
+  "Appendix G"
+ ],
+ "organization": {
+  "name": "Lumen Home Goods (synthetic retailer with an AI support assistant)"
+ },
+ "note": "Synthetic. Retention periods are made-up policy values, not legal retention periods (36.11). Subjects P1-P6 are fictional; zip codes and birth dates are generated.",
+ "k_threshold": 2,
+ "systems": [
+  {
+   "id": "crm",
+   "name": "Customer CRM",
+   "kind": "primary",
+   "order": 90
+  },
+  {
+   "id": "tickets",
+   "name": "Support ticket history",
+   "kind": "primary",
+   "order": 80
+  },
+  {
+   "id": "billing",
+   "name": "Billing and transactions",
+   "kind": "primary",
+   "order": 95
+  },
+  {
+   "id": "ai_prompts",
+   "name": "AI assistant prompt and output log (vendor-hosted)",
+   "kind": "ai_prompt_log",
+   "vendor": "Helpdesk AI vendor (synthetic)",
+   "order": 10,
+   "contract": {
+    "covers": [
+     "data_and_derived",
+     "deadlines",
+     "certificates"
+    ]
+   }
+  },
+  {
+   "id": "retrieval",
+   "name": "Retrieval index of ticket content",
+   "kind": "index",
+   "order": 20
+  },
+  {
+   "id": "embeddings",
+   "name": "Embedding store for the assistant",
+   "kind": "embedding",
+   "order": 20
+  },
+  {
+   "id": "eval_set",
+   "name": "AI evaluation prompts",
+   "kind": "ai_eval",
+   "order": 30
+  },
+  {
+   "id": "finetune",
+   "name": "Fine-tuning dataset for the support model",
+   "kind": "training_set",
+   "order": 40
+  },
+  {
+   "id": "analytics_export",
+   "name": "Quarterly analytics export",
+   "kind": "analytics",
+   "order": 30
+  },
+  {
+   "id": "seclogs",
+   "name": "Security logs",
+   "kind": "log",
+   "order": 70
+  },
+  {
+   "id": "backup",
+   "name": "Nightly backups",
+   "kind": "backup",
+   "cycle_days": 35,
+   "order": 99
+  },
+  {
+   "id": "suppression",
+   "name": "Suppression list",
+   "kind": "suppression",
+   "order": 100
+  }
+ ],
+ "schedule": [
+  {
+   "id": "RC-ACCT",
+   "category": "Customer account profile",
+   "systems": [
+    "crm"
+   ],
+   "purpose": "Provide account service and support",
+   "trigger": "account_closure",
+   "retention": {
+    "period_days": 730,
+    "rule": "2 years after closure (synthetic policy)"
+   },
+   "authority": "operational need set by policy (synthetic; counsel to confirm)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "delete rows and purge derived copies",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "customer-ops",
+   "review_date": "2027-03-01",
+   "job": {
+    "id": "JOB-ACCT",
+    "frequency": "weekly"
+   },
+   "dormant_review_days": 1095
+  },
+  {
+   "id": "RC-TICKET",
+   "category": "Support tickets",
+   "systems": [
+    "tickets"
+   ],
+   "purpose": "Resolve issues and document service",
+   "trigger": "ticket_closure",
+   "retention": {
+    "period_days": 540,
+    "rule": "18 months after closure (synthetic policy)"
+   },
+   "authority": "operational need set by policy (synthetic; counsel to confirm)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "delete rows and purge derived copies",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "",
+   "review_date": "",
+   "job": null
+  },
+  {
+   "id": "RC-BILL",
+   "category": "Billing and transaction records",
+   "systems": [
+    "billing"
+   ],
+   "purpose": "Transactions, tax and audit",
+   "trigger": "last_transaction",
+   "retention": {
+    "period_days": 2555,
+    "rule": "period set by applicable tax and transaction recordkeeping rules (synthetic stand-in: 7 years)"
+   },
+   "authority": "recordkeeping obligations (synthetic; counsel-confirmed)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "delete rows and purge derived copies",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "finance",
+   "review_date": "2027-01-15",
+   "job": {
+    "id": "JOB-BILL",
+    "frequency": "monthly"
+   }
+  },
+  {
+   "id": "RC-AIPROMPT",
+   "category": "AI assistant prompts and outputs",
+   "systems": [
+    "ai_prompts"
+   ],
+   "purpose": "Answer the customer's question; short troubleshooting window",
+   "trigger": "creation",
+   "retention": {
+    "period_days": 30,
+    "rule": "30 days (synthetic policy)"
+   },
+   "authority": "operational need set by policy (synthetic; counsel to confirm)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "vendor deletion API with confirmation",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "ai-system-owner",
+   "review_date": "2027-02-01",
+   "job": {
+    "id": "JOB-AIP",
+    "frequency": "daily",
+    "via": "vendor API"
+   }
+  },
+  {
+   "id": "RC-AITEST",
+   "category": "AI test prompts",
+   "systems": [
+    "eval_set"
+   ],
+   "purpose": "Evaluate system quality and safety",
+   "trigger": "test_completion",
+   "retention": {
+    "period_days": 90,
+    "rule": "short defined period unless a finding or hold requires preservation (36.11; synthetic: 90 days)"
+   },
+   "authority": "operational need set by policy (synthetic; counsel to confirm)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "delete rows and purge derived copies",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "ai-system-owner",
+   "review_date": "2027-02-01",
+   "job": {
+    "id": "JOB-EVAL",
+    "frequency": "weekly"
+   }
+  },
+  {
+   "id": "RC-SECLOG",
+   "category": "Security logs",
+   "systems": [
+    "seclogs"
+   ],
+   "purpose": "Detect, investigate and respond to events",
+   "trigger": "log_creation",
+   "retention": {
+    "period_days": 365,
+    "rule": "1 year (synthetic policy)"
+   },
+   "authority": "operational need set by policy (synthetic; counsel to confirm)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "secure expiration",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "security",
+   "review_date": "2026-06-30",
+   "job": {
+    "id": "JOB-LOG",
+    "frequency": "daily"
+   }
+  },
+  {
+   "id": "RC-ANALYTICS",
+   "category": "Analytics exports",
+   "systems": [
+    "analytics_export"
+   ],
+   "purpose": "Quarterly product reporting",
+   "trigger": "export_date",
+   "retention": {
+    "period_days": null,
+    "rule": "retain as needed"
+   },
+   "authority": "operational need set by policy (synthetic; counsel to confirm)",
+   "legal_hold_exception": "suspend routine deletion for records in scope of an authorized hold",
+   "archive_location": "none",
+   "deletion_method": "delete rows and purge derived copies",
+   "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+   "owner": "analytics",
+   "review_date": "2027-01-01",
+   "job": null,
+   "rationale": "storage is cheap and it may be useful for future models"
+  }
+ ],
+ "records": [
+  {
+   "id": "CR-1",
+   "class": "RC-ACCT",
+   "system": "crm",
+   "subject": "P1",
+   "created": "2023-02-01",
+   "trigger_date": null,
+   "last_activity": "2026-11-10"
+  },
+  {
+   "id": "T-1",
+   "class": "RC-TICKET",
+   "system": "tickets",
+   "subject": "P1",
+   "created": "2026-04-20",
+   "trigger_date": "2026-05-01"
+  },
+  {
+   "id": "AP-1",
+   "class": "RC-AIPROMPT",
+   "system": "ai_prompts",
+   "subject": "P1",
+   "created": "2026-11-10",
+   "trigger_date": "2026-11-10"
+  },
+  {
+   "id": "RX-1",
+   "class": null,
+   "system": "retrieval",
+   "subject": "P1",
+   "created": "2026-05-01"
+  },
+  {
+   "id": "EM-1",
+   "class": null,
+   "system": "embeddings",
+   "subject": "P1",
+   "created": "2026-05-01"
+  },
+  {
+   "id": "AN-1",
+   "class": "RC-ANALYTICS",
+   "system": "analytics_export",
+   "subject": "P1",
+   "created": "2026-10-01",
+   "trigger_date": "2026-10-01"
+  },
+  {
+   "id": "FT-1",
+   "class": null,
+   "system": "finetune",
+   "subject": "P1",
+   "created": "2026-06-15"
+  },
+  {
+   "id": "BK-1",
+   "class": null,
+   "system": "backup",
+   "subject": "P1",
+   "created": "2026-11-14"
+  },
+  {
+   "id": "T-2",
+   "class": "RC-TICKET",
+   "system": "tickets",
+   "subject": "P4",
+   "created": "2024-02-20",
+   "trigger_date": "2024-03-01"
+  },
+  {
+   "id": "AP-2",
+   "class": "RC-AIPROMPT",
+   "system": "ai_prompts",
+   "subject": "P5",
+   "created": "2026-09-01",
+   "trigger_date": "2026-09-01"
+  },
+  {
+   "id": "T-3",
+   "class": "RC-TICKET",
+   "system": "tickets",
+   "subject": "P3",
+   "created": "2025-04-01",
+   "trigger_date": "2025-04-10",
+   "status": "deleted",
+   "deleted_on": "2026-10-05"
+  },
+  {
+   "id": "BL-1",
+   "class": "RC-BILL",
+   "system": "billing",
+   "subject": "P3",
+   "created": "2025-03-15",
+   "trigger_date": "2025-06-30"
+  },
+  {
+   "id": "T-4",
+   "class": "RC-TICKET",
+   "system": "tickets",
+   "subject": "P6",
+   "created": "2024-05-20",
+   "trigger_date": "2024-06-01",
+   "retained_reason": {
+    "type": "hold",
+    "ref": "HOLD-1"
+   }
+  },
+  {
+   "id": "SL-1",
+   "class": "RC-SECLOG",
+   "system": "seclogs",
+   "subject": "P2",
+   "created": "2025-01-15",
+   "trigger_date": "2025-01-15",
+   "retained_reason": {
+    "type": "hold",
+    "ref": "HOLD-2"
+   }
+  },
+  {
+   "id": "EV-1",
+   "class": "RC-AITEST",
+   "system": "eval_set",
+   "subject": "P5",
+   "created": "2026-02-20",
+   "trigger_date": "2026-03-01",
+   "retained_reason": {
+    "type": "exception",
+    "ref": "EX-2"
+   }
+  },
+  {
+   "id": "CR-6",
+   "class": "RC-ACCT",
+   "system": "crm",
+   "subject": "P6",
+   "created": "2019-08-01",
+   "trigger_date": null,
+   "last_activity": "2022-05-01"
+  }
+ ],
+ "holds": [
+  {
+   "id": "HOLD-1",
+   "matter": "Billing dispute, Ward-Test v. Lumen (synthetic)",
+   "authorized_by": "General Counsel (synthetic)",
+   "systems": [
+    "billing",
+    "tickets"
+   ],
+   "subjects": [
+    "P3"
+   ],
+   "period_from": "2025-01-01",
+   "period_to": "2026-06-30",
+   "review_date": "2026-06-01",
+   "last_reviewed": "2026-01-10",
+   "custodians_notified": true
+  },
+  {
+   "id": "HOLD-2",
+   "matter": "Regulator inquiry (synthetic)",
+   "authorized_by": "General Counsel (synthetic)",
+   "systems": [
+    "seclogs"
+   ],
+   "subjects": [
+    "P2"
+   ],
+   "period_from": "2024-10-01",
+   "period_to": "2025-03-31",
+   "review_date": "2026-07-01",
+   "last_reviewed": "2026-07-01",
+   "released": "2026-08-01"
+  }
+ ],
+ "exceptions": [
+  {
+   "id": "EX-1",
+   "classes": [
+    "RC-ACCT"
+   ],
+   "systems": [
+    "suppression"
+   ],
+   "purpose": "Fraud prevention: keep a minimal closed-account marker",
+   "authority": "fraud-prevention policy (synthetic; counsel-reviewed)",
+   "elements": [
+    "hashed account id",
+    "closure date"
+   ],
+   "period_or_trigger": "3 years after closure (synthetic)",
+   "safeguards": "restricted to fraud team",
+   "alternative_considered": "full record rejected; marker only",
+   "owner": "fraud-ops",
+   "review_date": "2027-04-01"
+  },
+  {
+   "id": "EX-2",
+   "classes": [
+    "RC-AITEST"
+   ],
+   "systems": [
+    "eval_set"
+   ],
+   "purpose": "might need for future model training",
+   "authority": "",
+   "elements": [
+    "full prompts"
+   ],
+   "period_or_trigger": "",
+   "safeguards": "",
+   "alternative_considered": "",
+   "owner": "ai-system-owner",
+   "review_date": ""
+  }
+ ],
+ "deletion_workflow": {
+  "include_kinds": [
+   "primary"
+  ],
+  "retries": 0,
+  "confirm_before_complete": false,
+  "suppress_reingestion": false,
+  "restore_guard": false,
+  "model_approach": null
+ },
+ "deletion_events": [
+  {
+   "id": "DEL-1",
+   "subject": "P1",
+   "received": "2026-11-15",
+   "trigger": "request",
+   "unavailable": [
+    {
+     "system": "ai_prompts",
+     "failures": 1
+    }
+   ]
+  }
+ ],
+ "evidence": {
+  "DEL-1": {
+   "job_id": "JOB-DEL-1",
+   "system_results": "crm: deleted; tickets: deleted",
+   "timestamp": "2026-11-16T02:00",
+   "approval": "",
+   "vendor_confirmations": "",
+   "backup_expiration": "",
+   "deleted_record": "rosa.delgado@example.com"
+  }
+ },
+ "datasets": [
+  {
+   "id": "AN-EXPORT-2026Q3",
+   "system": "analytics_export",
+   "label": "anonymized",
+   "key_held": true,
+   "environment": "partner_share",
+   "quasi_identifiers": [
+    "zip",
+    "birth_date",
+    "sex"
+   ],
+   "drop": [
+    "name"
+   ],
+   "generalize": {},
+   "rows": [
+    {
+     "customer_token": "tok_000",
+     "name": "Customer 00-Test",
+     "zip": "80301",
+     "birth_date": "1981-02-11",
+     "sex": "F",
+     "plan": "Silver",
+     "spend": 120
+    },
+    {
+     "customer_token": "tok_001",
+     "name": "Customer 01-Test",
+     "zip": "80302",
+     "birth_date": "1983-07-30",
+     "sex": "F",
+     "plan": "Gold",
+     "spend": 157
+    },
+    {
+     "customer_token": "tok_002",
+     "name": "Customer 02-Test",
+     "zip": "80303",
+     "birth_date": "1985-11-02",
+     "sex": "F",
+     "plan": "Silver",
+     "spend": 194
+    },
+    {
+     "customer_token": "tok_003",
+     "name": "Customer 03-Test",
+     "zip": "80304",
+     "birth_date": "1987-01-19",
+     "sex": "F",
+     "plan": "Bronze",
+     "spend": 231
+    },
+    {
+     "customer_token": "tok_004",
+     "name": "Customer 04-Test",
+     "zip": "80305",
+     "birth_date": "1989-05-23",
+     "sex": "F",
+     "plan": "Gold",
+     "spend": 268
+    },
+    {
+     "customer_token": "tok_005",
+     "name": "Customer 05-Test",
+     "zip": "80026",
+     "birth_date": "1971-03-14",
+     "sex": "M",
+     "plan": "Silver",
+     "spend": 305
+    },
+    {
+     "customer_token": "tok_006",
+     "name": "Customer 06-Test",
+     "zip": "80027",
+     "birth_date": "1973-09-09",
+     "sex": "M",
+     "plan": "Gold",
+     "spend": 342
+    },
+    {
+     "customer_token": "tok_007",
+     "name": "Customer 07-Test",
+     "zip": "80020",
+     "birth_date": "1975-12-01",
+     "sex": "M",
+     "plan": "Bronze",
+     "spend": 379
+    },
+    {
+     "customer_token": "tok_008",
+     "name": "Customer 08-Test",
+     "zip": "80021",
+     "birth_date": "1977-06-21",
+     "sex": "M",
+     "plan": "Silver",
+     "spend": 416
+    },
+    {
+     "customer_token": "tok_009",
+     "name": "Customer 09-Test",
+     "zip": "80023",
+     "birth_date": "1979-10-30",
+     "sex": "M",
+     "plan": "Gold",
+     "spend": 453
+    },
+    {
+     "customer_token": "tok_010",
+     "name": "Customer 10-Test",
+     "zip": "80516",
+     "birth_date": "1992-04-04",
+     "sex": "F",
+     "plan": "Bronze",
+     "spend": 490
+    },
+    {
+     "customer_token": "tok_011",
+     "name": "Customer 11-Test",
+     "zip": "80501",
+     "birth_date": "1994-08-18",
+     "sex": "F",
+     "plan": "Silver",
+     "spend": 527
+    },
+    {
+     "customer_token": "tok_012",
+     "name": "Customer 12-Test",
+     "zip": "80503",
+     "birth_date": "1996-02-27",
+     "sex": "F",
+     "plan": "Gold",
+     "spend": 564
+    },
+    {
+     "customer_token": "tok_013",
+     "name": "Customer 13-Test",
+     "zip": "80504",
+     "birth_date": "1997-11-11",
+     "sex": "F",
+     "plan": "Silver",
+     "spend": 601
+    },
+    {
+     "customer_token": "tok_014",
+     "name": "Customer 14-Test",
+     "zip": "80510",
+     "birth_date": "1999-07-07",
+     "sex": "F",
+     "plan": "Bronze",
+     "spend": 638
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "CL-1",
+   "text": "Deleting a chat removes it from all our systems.",
+   "contradicted_by": [
+    "vendor abuse-monitoring log keeps prompts up to 30 days"
+   ]
+  },
+  {
+   "id": "CL-2",
+   "text": "We remove your data from our AI models on request.",
+   "promises_unlearning": true,
+   "evidence": ""
+  }
+ ],
+ "expect": {
+  "verdict": "RETENTION GAPS",
+  "gates": {
+   "schedule": "FAIL",
+   "coverage": "FAIL",
+   "disposition": "FAIL",
+   "legal_holds": "FAIL",
+   "exceptions": "FAIL",
+   "propagation": "FAIL",
+   "backups": "FAIL",
+   "vendors": "FAIL",
+   "deidentification": "FAIL",
+   "ai_retention": "FAIL"
+  },
+  "findings": [
+   "AI-CLAIM@CL-1",
+   "AI-TRAINING-RESIDUE@DEL-1:finetune",
+   "AI-UNLEARN-CLAIM@CL-2",
+   "BACKUP-NO-RESTORE-GUARD@backup",
+   "COVER-MISSING@embeddings",
+   "COVER-MISSING@finetune",
+   "COVER-MISSING@retrieval",
+   "DEID-PSEUDO@AN-EXPORT-2026Q3",
+   "DEID-QUASI@AN-EXPORT-2026Q3",
+   "EVID-CONTENT@DEL-1",
+   "EVID-FIELD@DEL-1",
+   "EXC-FIELD@EX-2",
+   "EXC-VAGUE@EX-2",
+   "HOLD-OVERBROAD@T-4",
+   "HOLD-RELEASE@SL-1",
+   "HOLD-STALE@HOLD-1",
+   "HOLD-VIOLATED@T-3",
+   "PROP-FALSE-COMPLETE@DEL-1",
+   "PROP-NO-SUPPRESSION@DEL-1",
+   "PROP-RESIDUE@DEL-1:ai_prompts",
+   "PROP-RESIDUE@DEL-1:analytics_export",
+   "PROP-RESIDUE@DEL-1:embeddings",
+   "PROP-RESIDUE@DEL-1:retrieval",
+   "RET-DORMANT@CR-6",
+   "RET-NO-JOB@RC-ANALYTICS",
+   "RET-NO-JOB@RC-TICKET",
+   "RET-OVERDUE@AP-2",
+   "RET-OVERDUE@T-2",
+   "RET-UNSCHEDULED@EM-1",
+   "RET-UNSCHEDULED@FT-1",
+   "RET-UNSCHEDULED@RX-1",
+   "SCHED-FIELD@RC-TICKET",
+   "SCHED-RATIONALE@RC-ANALYTICS",
+   "SCHED-REVIEW-OVERDUE@RC-SECLOG",
+   "SCHED-VAGUE@RC-ANALYTICS",
+   "VENDOR-TERMS@ai_prompts"
+  ]
+ }
+}

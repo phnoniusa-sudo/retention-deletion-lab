@@ -1,0 +1,168 @@
+{
+ "extends": "lumen_retention_baseline",
+ "id": "lumen_retention_q4_remediated",
+ "title": "Lumen Home Goods retention and deletion, after remediation (synthetic)",
+ "patch": {
+  "set": {
+   "systems.3.contract": {
+    "covers": [
+     "data_and_derived",
+     "deadlines",
+     "limited_retention",
+     "isolation",
+     "subprocessors",
+     "certificates",
+     "backups",
+     "prompts_logs_model_improvement",
+     "verification"
+    ]
+   },
+   "schedule.1.owner": "support-ops",
+   "schedule.1.review_date": "2027-03-01",
+   "schedule.1.job": {
+    "id": "JOB-TICKET",
+    "frequency": "weekly"
+   },
+   "schedule.5.review_date": "2027-06-30",
+   "schedule.6.retention": {
+    "period_days": 365,
+    "rule": "1 year after export, then delete (synthetic policy)"
+   },
+   "schedule.6.rationale": "quarterly reporting needs four quarters of comparison",
+   "schedule.6.job": {
+    "id": "JOB-AN",
+    "frequency": "monthly"
+   },
+   "records.8.status": "deleted",
+   "records.8.deleted_on": "2026-11-18",
+   "records.9.status": "deleted",
+   "records.9.deleted_on": "2026-11-18",
+   "records.10.status": "present",
+   "records.10.deleted_on": null,
+   "records.12.status": "deleted",
+   "records.12.deleted_on": "2026-11-18",
+   "records.12.retained_reason": null,
+   "records.13.status": "deleted",
+   "records.13.deleted_on": "2026-11-18",
+   "records.13.retained_reason": null,
+   "records.14.status": "deleted",
+   "records.14.deleted_on": "2026-11-18",
+   "records.14.retained_reason": null,
+   "records.15.trigger_date": "2026-09-01",
+   "holds.0.last_reviewed": "2026-11-01",
+   "holds.0.review_date": "2027-02-01",
+   "exceptions.1": {
+    "id": "EX-2",
+    "classes": [
+     "RC-AITEST"
+    ],
+    "systems": [
+     "eval_set"
+    ],
+    "purpose": "Preserve test prompts tied to an open safety finding until it is closed",
+    "authority": "AI governance policy (synthetic)",
+    "elements": [
+     "minimized test prompt",
+     "finding id"
+    ],
+    "period_or_trigger": "until finding closure + 30 days (synthetic)",
+    "safeguards": "restricted to AI safety reviewers",
+    "alternative_considered": "minimized prompts instead of full transcripts",
+    "owner": "ai-system-owner",
+    "review_date": "2027-01-15"
+   },
+   "deletion_workflow": {
+    "include_kinds": [
+     "primary",
+     "replica",
+     "cache",
+     "index",
+     "analytics",
+     "warehouse",
+     "embedding",
+     "ai_prompt_log",
+     "ai_eval",
+     "vendor"
+    ],
+    "retries": 2,
+    "confirm_before_complete": true,
+    "suppress_reingestion": true,
+    "restore_guard": true,
+    "model_approach": "exclude from next fine-tune and filter at retrieval; limitation explained to the person"
+   },
+   "evidence.DEL-1": {
+    "job_id": "JOB-DEL-1",
+    "system_results": "crm, tickets, ai_prompts, retrieval, embeddings, analytics_export: deleted; finetune: excluded from next run",
+    "timestamp": "2026-11-16T02:00",
+    "approval": "privacy-ops ticket PO-1182",
+    "vendor_confirmations": "vendor confirmation VC-77 (2026-11-17)",
+    "backup_expiration": "backup cycle ends 2026-12-21; restore guard active"
+   },
+   "datasets.0.label": "pseudonymized",
+   "datasets.0.generalize": {
+    "zip": "zip3",
+    "birth_date": "decade"
+   },
+   "claims.0": {
+    "id": "CL-1",
+    "text": "Deleting a chat removes it from your history; our AI vendor keeps a copy up to 30 days for abuse monitoring, then deletes it.",
+    "contradicted_by": []
+   },
+   "claims.1": {
+    "id": "CL-2",
+    "text": "On request we exclude your data from future model training and filter it from retrieval; we can't promise to remove all influence from a model already trained.",
+    "promises_unlearning": false,
+    "evidence": "deletion workflow step for finetune"
+   },
+   "records.3.class": "RC-AIDERIVED",
+   "records.4.class": "RC-AIDERIVED",
+   "records.6.class": "RC-AIDERIVED"
+  },
+  "append": {
+   "schedule": [
+    {
+     "id": "RC-AIDERIVED",
+     "category": "AI retrieval index, embeddings and fine-tuning data",
+     "systems": [
+      "retrieval",
+      "embeddings",
+      "finetune"
+     ],
+     "purpose": "Ground and improve the support assistant",
+     "trigger": "source record deletion or ticket closure + 540 days",
+     "retention": {
+      "period_days": 540,
+      "rule": "follows the source ticket (synthetic policy)"
+     },
+     "authority": "operational need set by policy (synthetic; counsel to confirm)",
+     "legal_hold_exception": "suspend for records in scope of an authorized hold",
+     "archive_location": "none",
+     "deletion_method": "purge vectors and index entries; exclude from next fine-tune",
+     "backup_treatment": "expire through the 35-day backup cycle; restore guard replays deletions",
+     "owner": "ai-system-owner",
+     "review_date": "2027-02-01",
+     "job": {
+      "id": "JOB-AID",
+      "frequency": "daily"
+     }
+    }
+   ]
+  }
+ },
+ "expect": {
+  "verdict": "RETENTION CONTROLS SOUND",
+  "findings": [],
+  "gates": {
+   "schedule": "PASS",
+   "coverage": "PASS",
+   "disposition": "PASS",
+   "legal_holds": "PASS",
+   "exceptions": "PASS",
+   "propagation": "PASS",
+   "backups": "PASS",
+   "vendors": "PASS",
+   "deidentification": "PASS",
+   "ai_retention": "PASS"
+  }
+ }
+}

@@ -1,26 +1,33 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "retention_deletion_lab"
-version = "0.0.1"
-description = "Scaffold: retention and deletion-propagation lab (educational, not legal advice)."
+version = "0.1.0"
+description = "Retention schedules, legal holds, disposition and deletion propagation across apps, logs, vendors, indexes, embeddings, backups and model data, plus de-identification checks (educational, not legal advice)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Golamreza Phnoni" }]
 dependencies = []
+keywords = ["data-retention", "data-deletion", "legal-hold", "de-identification", "k-anonymity", "cipp-us"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+
+[project.scripts]
+retention-lab = "retention_deletion_lab.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/phnoniusa-sudo/retention-deletion-lab"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+retention_deletion_lab = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
